@@ -200,14 +200,15 @@
 		return m ? { family: m[1], version: Number(m[2]) + Number(m[3] || 0) / 10 } : null;
 	}
 
-	// Chat context window on paid plans (support.claude.com/en/articles/8606394, Sept 2026):
-	// 1M for Fable 5.1, Opus 5+ and Sonnet 5+; 500K for Fable 5 and Opus 4.6-4.8; 200K otherwise.
+	// Chat context window on paid plans (support.claude.com/en/articles/8606394, Dec 2026):
+	// 1M for Fable 5.1+, Opus 5+, Sonnet 5+ and Haiku 5.5; 500K for Fable 5, Opus 4.6-4.8 and
+	// Sonnet 4.6; 200K otherwise. New families from version 5 on count as 1M.
 	function contextWindowFor(model) {
 		const p = parseModel(model);
 		if (!p) return CC.CONST.CONTEXT_LIMIT_TOKENS;
-		if ((p.family === 'opus' || p.family === 'sonnet') && p.version >= 5) return 1000000;
-		if (p.family === 'fable') return p.version >= 5.1 ? 1000000 : 500000;
-		if (p.family === 'opus' && p.version >= 4.6) return 500000;
+		if (p.family === 'fable' && p.version < 5.1) return 500000;
+		if (p.version >= 5) return 1000000;
+		if ((p.family === 'opus' || p.family === 'sonnet') && p.version >= 4.6) return 500000;
 		return CC.CONST.CONTEXT_LIMIT_TOKENS;
 	}
 
